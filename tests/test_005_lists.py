@@ -110,7 +110,7 @@ def test_scenario6_five_questions_and_the_rest_is_counted(desk):
     one = desk()
     odd = ["quickly", "easily", "securely", "properly", "several times", "regularly", "as needed"]
     nouns = iter(f"{a}{b}" for a in ("apple", "bridge", "candle", "dragon", "engine", "forest") for b in ("maker", "house", "wheel", "stone", "paper"))
-    text = "\n".join(f"The {next(nouns)} must {next(iter([v]))} {w}" for i, w in enumerate(odd) for v in [f"move{i}"] * (7 - i))
+    text = "\n".join(f"The {next(nouns)} must work {w}" for i, w in enumerate(odd) for _ in range(7 - i))
     _, view = sorted_list(one, text)
     sizes = [len(q["lines"]) for q in view["questions"]]
     assert len(sizes) == 5 and sizes == sorted(sizes, reverse=True) and view["later"] == 2 and view["unclear_lines"] == 28

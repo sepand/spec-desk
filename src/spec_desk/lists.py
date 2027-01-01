@@ -5,31 +5,21 @@ from __future__ import annotations
 import csv
 import difflib
 import io
-import json
 import re
 from datetime import date
 
 from . import wording
 from .agent import AgentUnavailable
-from .desk import MOST_QUESTIONS, Desk, new_id
-from .document import Document, one_line, words
+from .desk import MOST_QUESTIONS, Desk
+from .document import one_line, words
 from .project import PRODUCT_FOLDER, Problem, Project, item_record
-from .records import Record
+from .records import Record, new_id
 from .secrets_check import find_secret
-from .share import TABLE
 from .store import now
+from .tables import HEADS, REQUIREMENTS, with_table
 from .textfile import write_text
 from .wording import conflict_between, key_words
 
-REQUIREMENTS = "requirements.md"
-FEATURES = "features.md"
-HEADS = {
-    REQUIREMENTS: "# Requirements\n\nWhat the team wants and has agreed on. Spec Desk keeps this list. Each line is talked through on the "
-                  "page.\n\n## The list\n",
-    FEATURES: "# Features\n\nEach feature can be built and tested alone. Only the next one becomes a full spec.\n\n## The list\n",
-    "changes.md": "# What changes in the existing program\n\nFor each requirement that changes something: today, after, and what must "
-                  "stay the same.\n",
-}
 MOST_LINES = 500
 GROUPS = ["kept", "joined with another", "already there", "later", "dropped", "not a requirement", "not sorted yet"]
 
@@ -43,59 +33,6 @@ def refuse_secrets(text: str, sure: bool) -> None:
     if hint and not sure:
         raise NeedsYes(f"This looks like it holds a key or a password ({hint}). Nothing was saved or sent. Take it out, or say "
                        "that it is no secret.")
-
-
-# The tables at the end of the two readable files. They are made from the records, so they can be made again at any time.
-
-
-def _cell(text: str, most: int = 200) -> str:
-    text = one_line(text).replace("|", "\\|").replace("<", "&lt;")
-    return text if len(text) <= most else text[: most - 3] + "..."
-
-
-def _table(name: str, records: dict[str, Record], document: Document) -> str:
-    rows = []
-    items = [i for i in document.items if i.kind in ("requirement", "feature")]
-    if not items:
-        return ""
-    if name == REQUIREMENTS:
-        rows += ["| ID | Original words | From | Example | Feature |", "|---|---|---|---|---|"]
-        for item in items:
-            record = records.get(item.key, {})
-            origins = record.get("origins", [])
-            quotes = "; ".join(f"\"{o['text']}\"" for o in origins)
-            sources = ", ".join(dict.fromkeys(o["source"] + (f", line {o['line']}" if o.get("line") else "") for o in origins))
-            rows.append(f"| {item.id} | {_cell(quotes)} | {_cell(sources)} | {_cell(record.get('example', ''))} | {record.get('feature', '')} |")
-    else:
-        rows += ["| Order | ID | Requirements | Needs first | State |", "|---|---|---|---|---|"]
-        for at, item in enumerate(sorted(items, key=lambda i: records.get(i.key, {}).get("order", 999)), 1):
-            record = records.get(item.key, {})
-            rows.append(f"| {at} | {item.id} | {', '.join(record.get('requirements', []))} | {', '.join(record.get('needs', [])) or 'nothing'} "
-                        f"| {'Started: specs/' + record['started'] if record.get('started') else 'Not started'} |")
-    return f"\n{TABLE}\n\n## Where they come from and where they go\n\n" + "\n".join(rows) + "\n"
-
-
-def with_table(name: str, text: str, records: list[Record]) -> str:
-    body = text.split(TABLE)[0].rstrip("\n") + "\n"
-    stem = name.removesuffix(".md")
-    mine = {r["key"]: r for r in records if r.get("kind") == "item" and r.get("document") == name and r["id"].startswith(stem)}
-    return body + _table(name, mine, Document.from_text(name, body))
-
-
-def rebuild_files(files: dict[str, str]) -> dict[str, str]:
-    """After two people's work was joined, make the tables again from the joined records."""
-    records = []
-    for path, text in files.items():
-        if path.startswith("product/desk/"):
-            try:
-                records.append(json.loads(text))
-            except ValueError:
-                continue
-    for name in (REQUIREMENTS, FEATURES):
-        path = f"product/{name}"
-        if path in files:
-            files[path] = with_table(name, files[path], records)
-    return files
 
 
 class Requirements:
@@ -344,7 +281,9 @@ class Lists:
                 drafts = [d for d in (one_line(d) for d in given[line["number"]]["requirements"]) if d] if line["number"] in given else None
                 if drafts is None:  # the agent said nothing about this line, so its own words are the draft
                     drafts = [line["text"]]
-                target["drafts"] = [{"id": f"{target['id']}-{n}", "words": d, "state": "open", "is": ""} for n, d in enumerate(drafts, 1)]
+                named = given.get(line["number"], {"repeats": [], "conflicts": []})
+                target["drafts"] = [{"id": f"{target['id']}-{n}", "words": d, "raw": line["text"], "state": "open", "is": "",
+                                     "named": [*named["repeats"], *named["conflicts"]]} for n, d in enumerate(drafts, 1)]
                 target["sorted"] = True
                 if not drafts:
                     target["group"] = "not a requirement"
@@ -364,14 +303,22 @@ class Lists:
                 clash = conflict_between(draft["words"], other["words"])
                 shared = len(one & two)
                 likeness = shared / max(1, len(one | two))
-                near = likeness >= 0.6 or (shared >= 3 and shared >= 0.75 * min(len(one), len(two))) or (
-                    likeness >= 0.4 and difflib.SequenceMatcher(None, draft["words"].lower(), other["words"].lower()).ratio() >= 0.8)
+                # When both sides have a word of their own, such as "badge" and "map", they ask for two things.
+                near = likeness >= 0.75 or (likeness >= 0.5 and (one <= two or two <= one)) or self._named(draft, other)
                 if clash or near:
                     record["pairs"].append({
                         "id": new_id(), "kind": "conflict" if clash else "repeat", "choice": "", "by": "",
                         "a": {"line": line["id"], "number": line["number"], "draft": draft["id"], "words": draft["words"]},
                         "b": {"line": other_line["id"] or line["id"], "number": other_line["number"], "draft": other["id"], "words": other["words"]}})
                     known.add(frozenset((draft["id"], other["id"])))
+
+    @staticmethod
+    def _named(one: dict, two: dict) -> bool:
+        """True when the agent said that these two repeat or contradict each other."""
+        def says(draft: dict, text: str) -> bool:
+            return any(words(name).lower() == words(text).lower() for name in draft.get("named", []))
+
+        return says(one, two["words"]) or says(two, one["words"]) or says(one, two.get("raw", two["words"])) or says(two, one.get("raw", one["words"]))
 
     @staticmethod
     def _draft(record: Record, identity: str) -> tuple[dict, dict]:

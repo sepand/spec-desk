@@ -5,12 +5,14 @@ from __future__ import annotations
 
 from .agent import AgentUnavailable
 from .codebase import Codebase
-from .desk import Desk, new_id
+from .desk import Desk
 from .document import one_line
 from .drafts import draft_spec
-from .lists import FEATURES, REQUIREMENTS, Requirements, refuse_secrets
+from .lists import Requirements, refuse_secrets
 from .project import PRODUCT_FOLDER, Problem
+from .records import new_id
 from .store import now
+from .tables import FEATURES, REQUIREMENTS
 from .textfile import write_text
 from .versions import version_of
 from .wording import key_words

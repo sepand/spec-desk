@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 import pytest
-from conftest import CLEAR, PLAN, SPEC, git, write_project
+from conftest import CLEAR, git, write_project
 
 from spec_desk import inbox
 from spec_desk.merge import merge_text

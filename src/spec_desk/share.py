@@ -17,11 +17,11 @@ import os
 import tempfile
 import threading
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from .git import Git, GitError
 from .merge import Clash, merge_text
 from .records import Record, clash_record, merge_json, merge_rows
+from .tables import TABLE, rebuild_files
 from .textfile import TextFile, write_text
 
 BRANCH = "spec-desk"
@@ -33,7 +33,6 @@ OWN_FILES = ("specs/*/approvals.md", "specs/*/links.json", "specs/*/desk/*.json"
 
 
 GENERATED = ("product/requirements.md", "product/features.md")
-TABLE = "<!-- Spec Desk writes the part below this line. Change it on the page. -->"
 
 
 def _without_table(text: str) -> str:
@@ -56,12 +55,11 @@ class Status:
 
 
 class Share:
-    def __init__(self, git: Git, lock: threading.RLock, remember, recall, rebuild=None):
+    def __init__(self, git: Git, lock: threading.RLock, remember, recall):
         self.git = git
         self.lock = lock
         self.remember = remember  # keeps small notes of this computer
         self.recall = recall
-        self.rebuild = rebuild  # makes the files again that the app builds from other files
         self.status = Status()
         self._read: dict[str, dict[str, str]] = {}
 
@@ -347,7 +345,7 @@ class Share:
         return {path: text}
 
     def _rebuilt(self, files: dict[str, str]) -> dict[str, str]:
-        return self.rebuild(files) if self.rebuild else files
+        return rebuild_files(files)
 
 
 def _records(found: list[dict]) -> dict[str, str]:

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 import threading
-import uuid
 from typing import Callable
 
 from . import approvals, glossary, wording
@@ -17,16 +16,12 @@ from .approvals import Approval
 from .demo_agent import VAGUE
 from .document import Item, one_line, words
 from .project import AFTER, NAMES, PRODUCT_FOLDER, Change, Problem, Project, item_record
-from .records import Record, short_id
+from .records import Record, new_id
 from .store import now
 from .versions import short, version_of
 
 MOST_QUESTIONS = 5
 MOST_TERMS = 3
-
-
-def new_id() -> str:
-    return uuid.uuid4().hex[:10]
 
 
 def in_background(work: Callable[[], None]) -> None:

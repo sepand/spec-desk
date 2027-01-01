@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 
 Record = dict
 
 
 def short_id(*parts: str) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:10]
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex[:10]
 
 
 def dump(record: Record) -> str:

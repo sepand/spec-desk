@@ -57,10 +57,8 @@ class Project:
         self.lock = threading.RLock()
         self.people = people or People(self.git, store)
         self.path = str(self.folder)
-        from .lists import rebuild_files
-
         self.share = Share(self.git, self.lock, lambda name, value: store.put(f"{name}:{self.path}", value),
-                           lambda name: store.get(f"{name}:{self.path}"), rebuild_files)
+                           lambda name: store.get(f"{name}:{self.path}"))
         self._documents: dict[Path, tuple[tuple, Document]] = {}
         self._records: dict[Path, tuple[int, Record]] = {}
         self._approved_text: dict[str, str] = {}

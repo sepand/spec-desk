@@ -228,6 +228,7 @@ class DemoAgent:
     def _requirement(quote: str) -> str:
         text = quote.strip().rstrip(".!")
         text = re.sub(r"^(and|so|then|please|i want|i need|we need|we want|it should|maybe)\s+(to\s+)?", "", text, flags=re.I)
+        text = re.sub(r"\bmust\b", "MUST", text)
         rules = [
             (r"^(.*?\bfree (?:visitor )?spots?)\b.*$", "The system MUST show how many visitor spots are free"),
             (r"^(?:the )?(\w+) (?:should be able to|can|could) close (?:one|a spot|it).*$", r"The \1 MUST be able to close a visitor spot"),
@@ -235,6 +236,7 @@ class DemoAgent:
             (r"^limit (?:it|them).*$", "The system MUST limit passes per home"),
             (r"^(?:let|tell) the (\w+) (?:know )?when (.*)$", r"The system MUST tell the \1 when \2"),
             (r"^people who (.*?) need (.*)$", r"People who \1 MUST have \2"),
+            (r"^((?:the |a |an )?\w+) needs? (.*)$", r"\1 MUST have \2"),
             (r"^(.*?) should (not )?(.*)$", lambda m: f"{m.group(1)} MUST {'NOT ' if m.group(2) else ''}{m.group(3)}"),
         ]
         for pattern, new in rules:

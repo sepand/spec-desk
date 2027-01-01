@@ -7,12 +7,14 @@ import re
 from . import glossary
 from .agent import AgentUnavailable
 from .demo_agent import VAGUE
-from .desk import MOST_QUESTIONS, Desk, new_id
+from .desk import MOST_QUESTIONS, Desk
 from .document import one_line
-from .lists import REQUIREMENTS, Requirements, agreement, read_back, refuse_secrets, slug, today
+from .lists import Requirements, agreement, read_back, refuse_secrets, slug
 from .project import Problem
+from .records import new_id
 from .sources import check_source
 from .store import now
+from .tables import REQUIREMENTS
 from .textfile import write_text
 
 YES = re.compile(r"^\W*(yes|yep|right|correct|exactly|that'?s (it|right))\b", re.I)

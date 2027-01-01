@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import re
 
 import pytest
-from conftest import CLEAR, PLAN, SPEC, TASKS, git
+from conftest import CLEAR, PLAN, SPEC, TASKS
 
 from spec_desk import approvals, wording
 from spec_desk.agent import NoAgent
 from spec_desk.demo_agent import DemoAgent
-from spec_desk.document import Document, words
+from spec_desk.document import Document
 from spec_desk.inline import has_hidden, pieces
 from spec_desk.project import Problem
 from spec_desk.textfile import TextFile

@@ -6,11 +6,13 @@ import hashlib
 import re
 
 from .agent import AgentUnavailable
-from .desk import Desk, new_id
+from .desk import Desk
 from .document import one_line
-from .lists import HEADS, REQUIREMENTS, Requirements
+from .lists import Requirements
 from .project import PRODUCT_FOLDER, Problem
+from .records import new_id
 from .store import now
+from .tables import HEADS, REQUIREMENTS
 from .textfile import write_text
 from .wording import key_words
 
