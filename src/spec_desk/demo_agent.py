@@ -352,6 +352,19 @@ class DemoAgent:
                           "requirements": [self._requirement(part) for part in parts]})
         return {"lines": lines}
 
+    def _scenarios(self, data: dict) -> dict:
+        found = []
+        for one in data["requirements"]:
+            parts = [p.strip().rstrip(".") for p in re.split(r"(?<=[.!?])\s+", one["example"]) if p.strip()]
+            given = parts[0] if len(parts) > 2 else "the normal case"
+            rest = parts[1:] if len(parts) > 2 else parts
+            then = rest[-1] if rest else one["text"].rstrip(".")
+            when = rest[0] if len(rest) > 1 else "somebody tries it"
+            when, _, more = when.partition(" and sees ") if len(rest) == 1 else (when, "", "")
+            found.append({"id": one["id"], "given": given[:1].lower() + given[1:] if given[:4] in ("The ", "the ") else given,
+                          "when": when, "then": then})
+        return {"scenarios": found}
+
     def _features(self, data: dict) -> dict:
         groups = [("Make and see a pass", "A resident makes a pass alone and sees when it ends.", r"pass|resident|plate number"),
                   ("Check a plate at the gate", "A guard types a plate and gets one answer.", r"guard|gate|look up|plate"),

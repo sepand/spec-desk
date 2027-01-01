@@ -271,7 +271,7 @@ class Desk:
         about = {}
         others = [{"id": i.id, "text": i.body} for i in document.items
                   if i.kind in ("requirement", "task", "plan") and i.key != record["key"]][:80]
-        if name != "spec.md" and project.has(feature, "spec.md"):
+        if name in ("plan.md", "tasks.md") and project.has(feature, "spec.md"):
             spec = project.document(feature, "spec.md")
             requirements = [i for i in spec.items if i.kind == "requirement"]
             others = [{"id": i.id, "text": i.body} for i in requirements][:80]

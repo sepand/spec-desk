@@ -130,6 +130,10 @@ KINDS: dict[str, tuple[str, dict]] = {
         "another line or a known requirement, name that one in repeats or conflicts.",
         _object({"lines": _list(_object({"number": {"type": "integer"}, "requirements": _list(TEXT),
                                          "repeats": _list(TEXT), "conflicts": _list(TEXT)}))})),
+    "scenarios": (
+        f"You turn agreed requirements with an example into acceptance scenarios. {SAFE}\nWrite one scenario for each, "
+        "with the names and numbers of its example. Add nothing that the requirement does not say.",
+        _object({"scenarios": _list(_object({"id": TEXT, "given": TEXT, "when": TEXT, "then": TEXT}))})),
     "features": (
         f"You divide requirements into features. {SAFE}\nEach feature can be built and tested alone. Give it a short name, "
         "one sentence on what a person can do once it is built, the IDs of its requirements and the names of the features "

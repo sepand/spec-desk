@@ -29,7 +29,7 @@ TEAM = "refs/spec-desk/team"
 FOLDER = "refs/spec-desk/folder"
 DOCUMENTS = ("specs/*/spec.md", "specs/*/plan.md", "specs/*/tasks.md")
 OWN_FILES = ("specs/*/approvals.md", "specs/*/links.json", "specs/*/desk/*.json", "product/requirements.md",
-             "product/features.md", "product/brief.md", "product/ideas/*.md", "product/desk/*.json", "GLOSSARY.md")
+             "product/features.md", "product/brief.md", "product/changes.md", "product/ideas/*.md", "product/desk/*.json", "GLOSSARY.md")
 
 
 GENERATED = ("product/requirements.md", "product/features.md")

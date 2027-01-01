@@ -10,7 +10,7 @@ from pathlib import Path
 from .textfile import TextFile
 
 DOCUMENTS = ("spec.md", "plan.md", "tasks.md")
-PRODUCT = ("requirements.md", "features.md", "brief.md")
+PRODUCT = ("requirements.md", "features.md", "brief.md", "changes.md")
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 STORY = re.compile(r"^(#{2,4}\s+User Story (\d+)\s*[-:\u2013\u2014]\s*)(.*)$", re.I)
