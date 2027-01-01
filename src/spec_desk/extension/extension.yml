@@ -1,0 +1,36 @@
+schema_version: "1.0"
+
+extension:
+  id: spec-desk
+  name: "Spec Desk"
+  version: "0.1.0"
+  description: "Tells the coding agent to stop when the spec, the plan or the tasks are not approved"
+  author: spec-desk
+  license: "not chosen yet"
+
+requires:
+  speckit_version: ">=0.2.0"
+
+provides:
+  commands:
+    - name: speckit.spec-desk.check
+      file: commands/speckit.spec-desk.check.md
+      description: "Ask Spec Desk whether this step may start"
+
+hooks:
+  before_plan:
+    command: speckit.spec-desk.check
+    optional: false
+    description: "Stop when the spec is not approved"
+  before_tasks:
+    command: speckit.spec-desk.check
+    optional: false
+    description: "Stop when the spec or the plan is not approved"
+  before_implement:
+    command: speckit.spec-desk.check
+    optional: false
+    description: "Stop when the spec, the plan or the tasks are not approved"
+
+tags:
+  - "approval"
+  - "review"

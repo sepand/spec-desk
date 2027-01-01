@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+*.sqlite
+.specify/feature.json
+dist/
+node_modules/
+media-out/

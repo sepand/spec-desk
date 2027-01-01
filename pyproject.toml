@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spec-desk"
+version = "0.1.0"
+description = "Read, clarify and approve Spec Kit documents as a small team"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["keyring==25.7.0", "mcp==1.30.0"]
+
+[project.scripts]
+spec-desk = "spec_desk.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.9.0"]
+browser = ["playwright==1.65.3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spec_desk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["browser: needs a real browser (run with: pytest -m browser)"]
+addopts = "-m 'not browser'"
