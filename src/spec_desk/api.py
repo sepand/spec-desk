@@ -151,6 +151,7 @@ class Api:
                 found += inbox.entries(work.desk)
         ideas = [{"project": w.project.path, "project_name": w.project.name, "id": i["id"], "text": one_line(i["text"])[:120]} for w in self.works() for i in w.ideas.all()
                  if len(i["added"]) < max(1, len(i["points"]))]
+        found = inbox.in_order(found)  # across all projects
         return {"mine": [e for e in found if e["mine"]], "others": [e for e in found if not e["mine"]], "ideas": ideas}
 
     # Reading

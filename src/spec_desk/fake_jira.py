@@ -75,6 +75,8 @@ class FakeJira:
             if not key:
                 self._number += 1
                 key = f"{project}-{self._number}"
+            else:
+                self._number = max(self._number, int(key.rsplit("-", 1)[1]))
             fields = {"summary": summary, "description": {"type": "doc", "version": 1, "content": content} if content else None, "issuetype": {"name": kind},
                       "status": {"name": "To Do"}, "project": {"key": project}, "assignee": None, "duedate": None}
             if parent:

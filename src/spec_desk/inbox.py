@@ -91,4 +91,8 @@ def entries(desk: Desk) -> list[dict]:
             add("jira", [starter], f"Settle {count} difference{'s' if count > 1 else ''} with Jira in {project.title(feature)}",
                 "The same words changed in Jira and here." if any(d["both"] for d in differences) else "Somebody changed the words in Jira.",
                 "Jira", feature, "jira", count=count)
+    return in_order(found)
+
+
+def in_order(found: list[dict]) -> list[dict]:
     return sorted(found, key=lambda entry: ORDER.index(entry["kind"]))

@@ -17,7 +17,6 @@ from .api import Api
 from .demo_agent import DemoAgent
 from .desk import Desk, at_once
 from .fake_jira import FakeJira, bullets, paragraph
-from .git import Git
 from .project import Project
 from .server import Server, listen
 from .store import Store
@@ -78,9 +77,9 @@ class Demo:
         self.apis: dict[str, Api] = {}
         for number, name in enumerate(("Alex", "Priya")):
             store = Store(folder / "data" / name.lower())
-            for project in ("parking-app", "garden-app"):
-                store.add_project(Git(self.clone(name, project)).ask("rev-parse", "--show-toplevel"))
             api = Api(store, DemoAgent(), work_options={"keys": MemoryKeys(), **({"look_up": look_up} if look_up else {})})
+            for project in ("parking-app", "garden-app"):
+                api.add_project(str(self.clone(name, project)))
             for work in api.works():
                 work.jira.connect(self.jira.site, f"{name.lower()}@example.com", TOKEN)
             self.apis[name] = api

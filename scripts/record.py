@@ -94,6 +94,7 @@ class Hand:
     def type(self, target, text: str) -> None:
         self.point(target)
         target.click()
+        target.fill("")
         target.press_sequentially(text, delay=24)
         self.rest(0.5)
 
@@ -116,6 +117,8 @@ def film(browser, demo: Demo, folder: Path) -> None:
     page.evaluate(POINTER)
     hand = Hand(page)
     reel.watch(page)
+    reel.say("The real app with made-up data. Jira and the agent are stand-ins")
+    hand.rest(2.6)
     reel.say("Your inbox fills itself: everything that waits on you, from all projects")
     hand.rest(3.6)
 
@@ -137,7 +140,6 @@ def film(browser, demo: Demo, folder: Path) -> None:
     row = page.locator(".item.requirement", has_text="FR-001")
     hand.click(row.get_by_role("button", name="Change FR-001"), 0.6)
     box = row.get_by_role("textbox").first
-    box.press("Control+A")
     hand.type(box, "Residents MUST be able to make a visitor pass with a plate number and a date, up to 30 days ahead.")
     hand.press("Save and talk it through", 3)
     reel.say("A new session reads only the agreed words. The line counts when both match")
@@ -227,7 +229,7 @@ def pictures(browser, demo: Demo, folder: Path) -> None:
     page.get_by_label("A name for this list").fill("Residents' meeting")
     page.get_by_label("The lines").fill((demo.clone("Alex", "parking-app") / "wishes.txt").read_text("utf-8"))
     press("Bring it in")
-    hand.rest(1)
+    hand.rest(4)
     shot("list")
     press("Join them as line 2")
     press("Line 4 counts") if page.get_by_role("button", name="Line 4 counts").count() else None
@@ -237,6 +239,7 @@ def pictures(browser, demo: Demo, folder: Path) -> None:
     if page.get_by_role("button", name="into features").count():
         page.get_by_role("button", name="into features").first.click()
         hand.rest(2)
+    hand.rest(3)
     shot("features")
     menu("Word list")
     shot("words")

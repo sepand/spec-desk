@@ -50,7 +50,11 @@ jobs:
       - run: python -m pip install --quiet "uv==0.11.32"
       - run: uv sync --locked --group browser
       - run: uv run playwright install chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: ffmpeg, and a font that looks like the one on Windows
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-open-sans
+          mkdir -p ~/.config/fontconfig
+          echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><alias binding="strong"><family>Segoe UI</family><prefer><family>Open Sans</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
       - name: Take the screenshots and record the film from the running app
         run: uv run python scripts/record.py media-out || echo "stopped" > media-out/STOPPED
       - run: python scripts/film.py join media-out/film media-out/raw.mp4 || true

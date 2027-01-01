@@ -241,7 +241,7 @@ class DemoAgent:
             (r"^(.*?) should (not )?(.*)$", lambda m: f"{m.group(1)} MUST {'NOT ' if m.group(2) else ''}{m.group(3)}"),
         ]
         for pattern, new in rules:
-            if re.match(pattern, text, re.I):
+            if "MUST" not in text and re.match(pattern, text, re.I):
                 text = re.sub(pattern, new, text, flags=re.I)
                 break
         else:
