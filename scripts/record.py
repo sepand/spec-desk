@@ -162,12 +162,13 @@ def film(browser, demo: Demo, folder: Path) -> None:
         hand.press("Yes, that is it", 0.8)
     hand.press("Let a new session read them back", 2)
 
-    reel.say("One click asks the team for a yes")
+    reel.say("An agent can suggest a change. Only a person can take it")
     hand.menu("Inbox", 1)
     suggestion = page.get_by_text("Look at a suggestion for FR-006")
     if suggestion.count():
         hand.click(suggestion, 1)
         hand.press("Accept", 1.6)
+    reel.say("One click asks the team for a yes")
     hand.menu("Approve", 1.6)
     hand.press("Ask for approval", 1.8)
     passes, garden = demo.apis["Alex"].store.projects()
@@ -178,7 +179,7 @@ def film(browser, demo: Demo, folder: Path) -> None:
     other.evaluate(POINTER)
     second = Hand(other)
     reel.watch(other)
-    reel.say("Priya has her own page and inbox. One yes from a teammate is enough")
+    reel.say("Priya has a page and an inbox too. One yes from a teammate is enough")
     second.rest(2)
     second.click(other.get_by_text("Read and approve the spec of Visitor parking passes").first, 2)
     second.press("Approve these exact words", 2.6)

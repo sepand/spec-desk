@@ -1,7 +1,7 @@
 """Put the recorded frames together with the captions: an MP4 film and a short animated preview for the README.
 
     python scripts/film.py join media-out/film media-out/raw.mp4     frames to one film without captions
-    python scripts/film.py finish media-out/raw.mp4 media-out/film/film.json docs/media
+    python scripts/film.py finish media-out/raw.mp4 media-out/film/film.json docs/media     captions and preview
 
 It needs ffmpeg.
 """
@@ -48,6 +48,15 @@ def finish(raw: Path, notes: Path, target: Path) -> None:
             words.write_text(caption["text"], "utf-8")
             steps.append(f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile={words.as_posix()}:fontsize=24:fontcolor=0xf3efe8:x=(w-text_w)/2:y=h-48:enable='between(t,{start:.2f},{end - 0.02:.2f})'")
         ffmpeg("-i", str(raw), "-vf", ",".join(steps), "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(target / "spec-desk.mp4"))
+    preview(target / "spec-desk.mp4", target / "preview.gif")
+
+
+def preview(film: Path, target: Path) -> None:
+    """A few moments of the film, a bit faster, for the top of the README. The times fit the film of this version."""
+    moments = [(3.4, 5.8), (6.8, 13.6), (26.0, 37.8), (47.8, 51.0), (70.6, 75.6)]
+    chosen = "+".join(f"between(t,{start},{end})" for start, end in moments)
+    look = f"select='{chosen}',setpts=N/30/TB,setpts=PTS/1.5,fps=10,scale=960:-1:flags=lanczos"
+    ffmpeg("-i", str(film), "-vf", f"{look},split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", str(target))
 
 
 if __name__ == "__main__":
