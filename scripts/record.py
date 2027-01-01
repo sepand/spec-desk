@@ -15,7 +15,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from spec_desk.demo import Demo  # noqa: E402
@@ -74,7 +74,14 @@ class Hand:
         self.page.wait_for_timeout(seconds * 1000)
 
     def point(self, target) -> None:
-        target.scroll_into_view_if_needed()
+        for left in (2, 1, 0):
+            try:  # the page draws itself again after each step, and the button can be a new one then
+                target.scroll_into_view_if_needed(timeout=4000)
+                break
+            except Error:
+                if not left:
+                    raise
+                self.rest(0.4)
         box = target.bounding_box()
         x, y = box["x"] + min(box["width"] / 2, 260), box["y"] + box["height"] / 2
         self.page.evaluate("([x, y]) => { document.getElementById('film-pointer').style.transform = `translate(${x}px, ${y}px)` }", [x, y])
