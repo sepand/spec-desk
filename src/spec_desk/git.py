@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -14,8 +15,12 @@ class GitError(Exception):
 
 
 class Git:
+    #: How long an answer to `look` may be reused, in seconds.
+    FRESH = 2.0
+
     def __init__(self, folder: Path | str):
         self.folder = Path(folder)
+        self._kept: dict[tuple, tuple[float, str]] = {}
 
     def bytes(self, *arguments: str, send: bytes | None = None, extra: dict | None = None, timeout: int = 60) -> bytes:
         environment = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C", **(extra or {})}
@@ -42,6 +47,21 @@ class Git:
             return self.run(*arguments).strip()
         except GitError:
             return otherwise
+
+    def look(self, *arguments: str) -> str:
+        """Like ask, for showing a page. Starting Git is slow on Windows, so an answer is used again for 2 seconds."""
+        at, answer = self._kept.get(arguments, (0.0, ""))
+        if time.monotonic() - at > self.FRESH:
+            answer = self.ask(*arguments)
+            self._kept[arguments] = (time.monotonic(), answer)
+        return answer
+
+    def look_again(self) -> None:
+        """Forget what `look` kept, because something has changed."""
+        self._kept.clear()
+
+    def seen_commit(self, ref: str) -> str:
+        return self.look("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
 
     def commit_of(self, ref: str) -> str:
         return self.ask("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
@@ -77,7 +97,7 @@ class Git:
 
     @property
     def name(self) -> str:
-        return self.ask("config", "user.name")
+        return self.look("config", "user.name")
 
     @property
     def email(self) -> str:
@@ -86,7 +106,7 @@ class Git:
     @property
     def remote(self) -> str:
         """The remote that the team shares: origin, or the only one there is."""
-        remotes = self.ask("remote").split()
+        remotes = self.look("remote").split()
         return "origin" if "origin" in remotes else (remotes[0] if len(remotes) == 1 else "")
 
     @property

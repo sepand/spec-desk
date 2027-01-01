@@ -21,7 +21,7 @@ class GitHub:
 
     @property
     def repository(self) -> str:
-        address = self.git.ask("remote", "get-url", self.git.remote) if self.git.remote else ""
+        address = self.git.look("remote", "get-url", self.git.remote) if self.git.remote else ""
         match = re.search(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$", address)
         return match.group(1) if match else ""
 
@@ -53,6 +53,7 @@ class People:
         self.github = github or GitHub(git)
         self._blame: dict[tuple, list[str]] = {}
         self._seen: dict[tuple, list[str]] = {}
+        self._started: dict[tuple, str] = {}
 
     @property
     def me(self) -> str:
@@ -62,7 +63,7 @@ class People:
         """Everybody whose name stands in the shared history of the specs, with this person first."""
         names = [self.me] if self.me else []
         remote = self.git.remote
-        refs = [self.git.commit_of(ref) for ref in ("refs/spec-desk/team", f"refs/remotes/{remote}/spec-desk", "HEAD")]
+        refs = [self.git.seen_commit(ref) for ref in ("refs/spec-desk/team", f"refs/remotes/{remote}/spec-desk", "HEAD")]
         key = (*refs, names[0] if names else "")
         if key in self._seen:
             return self._seen[key]
@@ -91,7 +92,7 @@ class People:
 
     def writers(self, path: str) -> list[str]:
         """Who wrote each line of a file in the working folder. Lines that are not shared yet are this person's."""
-        commit = self.git.commit_of("refs/spec-desk/folder") or self.git.commit_of("HEAD")
+        commit = self.git.seen_commit("refs/spec-desk/folder") or self.git.seen_commit("HEAD")
         target = self.git.folder / path
         if not commit or not target.exists():
             return []
@@ -111,8 +112,9 @@ class People:
     def starter(self, path: str) -> str:
         """Who created a document."""
         for ref in ("refs/spec-desk/team", "HEAD"):
-            if self.git.commit_of(ref):
-                names = self.git.ask("log", "--no-merges", "--diff-filter=A", "--format=%an", ref, "--", path).split("\n")
-                if names[-1]:
-                    return names[-1]
+            commit = self.git.seen_commit(ref)
+            if commit and (commit, path) not in self._started:
+                self._started[commit, path] = self.git.ask("log", "--no-merges", "--diff-filter=A", "--format=%an", commit, "--", path).split("\n")[-1]
+            if commit and self._started[commit, path]:
+                return self._started[commit, path]
         return self.me

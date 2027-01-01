@@ -138,11 +138,13 @@ class Share:
     def sync(self, push: bool = True) -> Status:
         """Save what changed here, join it with what others changed, and share it."""
         with self.lock:
+            self.git.look_again()
             try:
                 self._sync(push)
             except GitError as error:
                 self.status.state = "waiting"
                 self.status.message = f"Saved on this computer. Sharing did not work: {_plain(error)}"
+            self.git.look_again()
             return self.status
 
     def _sync(self, push: bool) -> None:

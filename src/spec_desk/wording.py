@@ -146,7 +146,10 @@ def key_words(text: str) -> set[str]:
 
 
 def _put(body: str, found: re.Match, new: str) -> str:
-    """The body with the found words replaced. "+" moves the new words to the end of the sentence."""
+    """The body with the found words replaced. "+" moves the new words to the end of the sentence,
+    unless a part with "when" or "if" follows: there they would read as if they belonged to that part."""
+    if new.startswith("+") and re.match(r",?\s*(when|if|after|before|while|once|unless|until|as soon as)\b", body[found.end():], re.I):
+        new = new[1:]
     if not new.startswith("+"):
         return body[: found.start()] + new + body[found.end():]
     new = new[1:]

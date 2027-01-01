@@ -134,6 +134,7 @@ class Project:
 
     def forget(self) -> None:
         self._documents.clear()
+        self.git.look_again()
         self._records.clear()
 
     def document(self, feature: str, name: str) -> Document:

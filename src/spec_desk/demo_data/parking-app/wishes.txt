@@ -1,0 +1,17 @@
+Wishes from the residents' meeting:
+- Residents must be able to make a visitor pass for the next 30 days
+- A resident must be able to make a visitor pass for the next 30 days
+- A visitor pass must stay valid for 12 hours
+- A visitor pass must stay valid for 48 hours on weekends
+- The free spots must show up quickly on the screen at the entrance
+- The guard must find a plate quickly
+- Messages about a closed garage must go out quickly
+- Guards must be able to close a spot and residents must see the reason
+- The office must get a monthly report of passes for each home
+
+Later, maybe:
+- Every page must work with the keyboard
+- Residents must be able to cancel a pass
+- The charging posts must be easy to use
+- The office must be able to print a list of closed spots
+- Residents must get a message 30 minutes before a pass ends

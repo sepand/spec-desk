@@ -22,6 +22,7 @@ EXAMPLES = [
     (r"refuse|at most 2|2 open", "Home 12 has 2 open passes. Ana asks for a third and sees \"Next one frees up at 6 PM\"."),
     (r"at most 10|10 passes|calendar month", "On March 20, home 12 asks for pass 11. It is refused until April 1."),
     (r"resident and the guard", "A pass ends at 6:00 PM. Ana and the guard on duty both get a message."),
+    (r"able to (make|create) a (visitor )?pass", "On Monday, Ana in home 12 makes a pass for 7ABC123 and picks Saturday. The pass shows on the phone."),
     (r"expire|ends", "The pass for 7ABC123 ends at 6:00 PM. Ana gets a message by 6:01 PM."),
     (r"plate|look up", "The guard types 7ABC123 and sees \"Valid until 6:00 PM, home 12\"."),
     (r"free (visitor )?spot|spots are free|entrance", "At 5:10 PM the screen at the entrance says \"3 visitor spots free\"."),
