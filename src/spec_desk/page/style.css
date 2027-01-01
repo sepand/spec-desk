@@ -110,6 +110,7 @@ ins { text-decoration: none; background: var(--blue-bg); border-bottom: 2px soli
 .example { border-inline-start: 3px solid var(--line); padding-inline-start: 10px; color: var(--soft); }
 .hidden-text { background: repeating-linear-gradient(135deg, var(--brick-bg) 0 8px, transparent 8px 16px); border: 1px dashed var(--brick); border-radius: 4px; padding: 0 6px; }
 p.hidden-text { padding: 8px 12px; }
+.path { overflow-wrap: anywhere; }
 .address { overflow-wrap: anywhere; color: var(--blue); }
 .ref { border: 0; background: none; padding: 0; font: 500 .92em/1.5 var(--mono); color: var(--blue); text-decoration: underline; cursor: pointer; }
 .was-line, .now-line { padding: 7px 10px; border-radius: 4px; margin: 0 0 4px; }

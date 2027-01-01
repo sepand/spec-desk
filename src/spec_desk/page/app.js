@@ -218,8 +218,8 @@ function pickers(view, withFeature, more) {
   const p = project();
   const pick = (values) => { state.local.project = values.p; go(view, values); };
   return h("div", { class: "pickers" },
-    state.start.projects.length > 1 && h("label", {}, "Project", h("select", { onchange: (e) => pick({ p: e.target.value }) }, state.start.projects.map((one) => h("option", { value: one.path, selected: one.path === p.path }, one.name)))),
-    withFeature && p.features.length > 0 && h("label", {}, "Feature", h("select", { onchange: (e) => { state.local.feature = e.target.value; go(view, { p: p.path, f: e.target.value }); } },
+    state.start.projects.length > 1 && h("label", {}, "Project", h("select", { "aria-label": "Project", onchange: (e) => pick({ p: e.target.value }) }, state.start.projects.map((one) => h("option", { value: one.path, selected: one.path === p.path }, one.name)))),
+    withFeature && p.features.length > 0 && h("label", {}, "Feature", h("select", { "aria-label": "Feature", onchange: (e) => { state.local.feature = e.target.value; go(view, { p: p.path, f: e.target.value }); } },
       p.features.map((one) => h("option", { value: one.id, selected: one.id === feature(p) }, one.title)))), more);
 }
 
