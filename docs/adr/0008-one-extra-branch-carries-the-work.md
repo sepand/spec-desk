@@ -1,0 +1,3 @@
+# One extra branch carries the work of the team
+
+Open points, conversations and requests have to reach teammates before anything is merged, without touching the branch somebody is coding on. Two designs were compared. A second working folder (`git worktree`) on a branch of its own is easy to understand, but each document then exists twice on the same computer, and Spec Kit and Claude Code would read the other copy. So the app keeps one folder and builds commits for the branch `spec-desk` beside it, with a separate index. The price is more Git code in `share.py`, and that a person who switches to a branch with other specs has to say how sharing goes on. Two hidden refs per computer, `refs/spec-desk/team` and `refs/spec-desk/folder`, remember the state.

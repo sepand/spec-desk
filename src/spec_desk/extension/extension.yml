@@ -6,7 +6,7 @@ extension:
   version: "0.1.0"
   description: "Tells the coding agent to stop when the spec, the plan or the tasks are not approved"
   author: spec-desk
-  license: MIT
+  license: "not chosen yet"
 
 requires:
   speckit_version: ">=0.2.0"

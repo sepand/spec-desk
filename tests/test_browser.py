@@ -36,6 +36,7 @@ class Person:
     def go(self, view):
         """Use the menu on the left."""
         self.page.locator("nav a", has_text=view).first.click()
+        self.page.locator("nav a[aria-current]", has_text=view).wait_for()
 
     def choose_project(self, name):
         self.page.get_by_label("Project", exact=True).select_option(label=name)
@@ -166,6 +167,7 @@ def test_006_approved_words_go_to_jira_after_a_look(world):
     alex.press("Approve these exact words")
     alex.sees("The spec is approved")
     alex.go("Jira")
+    alex.sees("Jira and the approved spec")
     alex.choose_project("garden-app")
     alex.page.get_by_label("The Jira project for new items").fill("PARK")
     alex.press("Show what would be sent")
