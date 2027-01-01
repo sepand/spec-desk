@@ -48,6 +48,8 @@ async function act(step, done) {
   if (state.busy) return undefined;
   state.busy = true;
   document.body.classList.add("busy");
+  const buttons = [...document.querySelectorAll("#main button:not(:disabled)")];
+  for (const one of buttons) one.disabled = true; // a second press would get lost, so it is not offered
   try {
     const result = await step();
     if (done) toast(done);
@@ -61,6 +63,7 @@ async function act(step, done) {
   } finally {
     state.busy = false;
     document.body.classList.remove("busy");
+    for (const one of buttons) one.disabled = false;
   }
 }
 

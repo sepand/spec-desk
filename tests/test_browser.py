@@ -154,9 +154,9 @@ def test_005_a_long_list_keeps_every_line(world):
     alex.sees("17 lines, and each one is in one place")
     alex.sees("Cannot both be true")
     alex.press("Join them as line 2")
-    alex.sees("joined with another")
+    alex.sees("1 pair to look at")
     alex.press(re.compile("^Yes to these"), exact=False)
-    alex.sees("kept")
+    alex.page.get_by_role("button", name=re.compile("^Yes to these")).wait_for(state="detached")
     alex.go("Features")
     alex.sees("The office MUST get a monthly report of passes for each home.")
 
