@@ -9,11 +9,13 @@ The rules for all work here, also outside the Spec Kit commands: @.specify/memor
 
 - What to build: `specs/<feature>/spec.md`. How: `plan.md` in the same folder. Read both before you
   change code for that feature.
-- Commands for tests and coverage: `.specify/memory/tdd-profile.md`. Run `/speckit-tdd-setup` to
-  write it as soon as the project has a test runner.
+- Tests: `uv run pytest -n 4`. In a real browser: `uv run pytest -m browser`. Which module does what, and where to
+  change it: `docs/development.md`.
+- What was built, with diagrams: `docs/architecture.md`. What is tested and what is not: `docs/coverage.md`. Update
+  both in the same pull request as the code.
 - What a term means: `GLOSSARY.md`. The owner's own words for a term stand there too, so look a word up
   before you guess. Why something was decided: `docs/adr/`.
-- Technical starting point for plans: `docs/architecture.md`. How the screens look: `docs/mockup.html`. The
+- What was suggested before the build: `docs/plan-input.md`. How the screens were meant to look: `docs/mockup.html`. The
   mockup is made-up data in one file. Take its look and its flow, not its code.
 - Who it is for and what is left out: `product/brief.md`. Which feature comes next: `product/features.md`.
 

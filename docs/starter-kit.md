@@ -1,4 +1,7 @@
-# Start here
+# The starter kit
+
+The kit this project started from, on December 24, 2026. The app exists now, so this page is only the record. To use
+the app, read the [README](../README.md). To add a feature, go to "Build a feature" below.
 
 This is the starter kit for building Spec Desk with GitHub Spec Kit and your Spec Kit Plus extensions. The
 specs and the rules are written. You start at the plan, so skip `/speckit-constitution` and
@@ -13,7 +16,7 @@ specs and the rules are written. You start at the plan, so skip `/speckit-consti
 | `CLAUDE.md` | Where things are, and what is easy to get wrong here | Claude Code, in every session |
 | `GLOSSARY.md` | What each word means in this project | The deep interview, and you |
 | `docs/adr/` | Seven decisions that are hard to undo, with the reason | The deep interview and design options |
-| `docs/architecture.md` | Technical starting point for the plans | You pass it to `/speckit-plan` |
+| `docs/plan-input.md` | Technical starting point for the plans | You pass it to `/speckit-plan` |
 | `docs/mockup.html` | How the screens look and work. Open it in a browser | The plan and the page work |
 | `product/brief.md`, `product/features.md` | Who it is for, and the build order | You, and the start of each feature |
 | `.specify/feature.json` | Says which feature is being worked on. It starts at 001 | Spec Kit's scripts |
@@ -62,7 +65,7 @@ Do this for 001 first, and then for each feature in the order of `product/featur
 4. **Plan.** Run `/speckit-plan` with this text:
 
    ```text
-   Use docs/architecture.md as the technical input: "For every feature" and the part for this feature. Follow
+   Use docs/plan-input.md as the technical input: "For every feature" and the part for this feature. Follow
    docs/adr/. Use docs/mockup.html for the screens, and the constitution where they differ. Settle each point
    under "Decide in the plan" in research.md.
    ```
